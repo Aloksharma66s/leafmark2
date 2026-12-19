@@ -1,0 +1,55 @@
+services:
+- type: web
+  name: leafmark-library
+  runtime: docker
+  plan: free
+  region: singapore
+  dockerfilePath: ./deploy/remote/Dockerfile
+  dockerContext: .
+  healthCheckPath: /api/health
+  envVars:
+  - key: DATABASE_URL
+    fromDatabase:
+      name: leafmark-data
+      property: connectionString
+  - key: REDIS_URL
+    fromService:
+      type: keyvalue
+      name: leafmark-cache
+      property: connectionString
+  - key: MASTER_KEY
+    generateValue: true
+  - key: ADMIN_PASSWORD
+    generateValue: true
+  - key: PRODUCTION
+    value: 'true'
+  - key: SECURE_COOKIE
+    value: 'true'
+  - key: ALLOW_SIGNUP
+    value: 'true'
+  - key: ART_PROVIDER
+    value: cloudflare
+  - key: WRITER
+    value: groq
+  - key: QDRANT_URL
+    sync: false
+  - key: QDRANT_API_KEY
+    sync: false
+  - key: S3_URL
+    sync: false
+  - key: S3_BUCKET
+    sync: false
+  - key: S3_USER
+    sync: false
+  - key: S3_PASSWORD
+    sync: false
+- type: keyvalue
+  name: leafmark-cache
+  plan: free
+  region: singapore
+  ipAllowList: []
+databases:
+- name: leafmark-data
+  region: singapore
+  plan: free
+  ipAllowList: []

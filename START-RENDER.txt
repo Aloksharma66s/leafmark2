@@ -1,0 +1,21 @@
+LEAFMARK 3.1  |  RENDER QUICK START
+
+1. Extract the ZIP. Open the Leafmark folder that contains render.yaml and Dockerfile.
+2. Keep the supplied render.yaml for a short trial. Free Render Postgres expires in 30 days.
+   For longer hosting or remote Qdrant and MinIO, read RENDER.md before the first push.
+3. Publish this whole folder from VS Code to a new GitHub repository.
+   Keep the old one as a backup. Never upload the old .env, private keys or .git folder.
+4. In Render choose New > Blueprint and select the new repository. Use render.yaml.
+   Keep Root Directory blank. Review plans before applying. Do not select only web/.
+5. Open the new leafmark-library service URL. Visit /api/health on that URL.
+   It should show ready=true and edition=leafmark-render-3.1.
+6. In the new web service's Environment settings add fresh values for
+   GROQ_API_KEY, CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN and GOOGLE_CLIENT_ID.
+   Save and redeploy. Add the new HTTPS origin to the Google OAuth web client.
+   Optional email recovery needs a verified email provider. See RENDER.md.
+7. Test registration, sign-in, Google, search, saving, writing, cover generation and
+   publishing using a demo account. Check the URL on another device before submitting it.
+
+Render creates a fresh database. Your laptop's books and accounts remain on your laptop.
+Keep the new master key and database backups together in a private, secure location.
+Use RENDER.md for this deployment. START-HERE.md covers the original local version.

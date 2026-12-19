@@ -1,0 +1,61 @@
+name: folio-pro
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: folio
+      POSTGRES_USER: folio
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Run setup first}
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD","pg_isready","-U","folio","-d","folio"]
+      interval: 5s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server","--save","","--appendonly","no"]
+  qdrant:
+    image: qdrant/qdrant:v1.14.1
+    volumes: [vectors:/qdrant/storage]
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+  minio:
+    build: ./minio
+    command: server /data
+    volumes: [objects:/data]
+    environment:
+      MINIO_ROOT_USER: folioStore
+      MINIO_ROOT_PASSWORD: ${STORE_PASSWORD:?Run setup first}
+  api:
+    build: ./api
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://folio:${DB_PASSWORD}@db:5432/folio
+      REDIS_URL: redis://redis:6379
+      QDRANT_URL: http://qdrant:6333
+      S3_URL: http://minio:9000
+      S3_USER: folioStore
+      S3_PASSWORD: ${STORE_PASSWORD}
+    volumes: [models:/models]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+      qdrant: {condition: service_started}
+      minio: {condition: service_started}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      start_period: 12m
+      retries: 12
+    ports: ["127.0.0.1:8000:8000"]
+  web:
+    build: ./web
+    depends_on:
+      api: {condition: service_healthy}
+    ports: ["127.0.0.1:3000:3000"]
+volumes:
+  pg:
+  objects:
+  vectors:
+  models:

@@ -1,0 +1,21 @@
+{$DOMAIN} {
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        Referrer-Policy same-origin
+        Strict-Transport-Security "max-age=86400"
+        -Server
+    }
+    request_body {
+        max_size 12MB
+    }
+    handle /api/* {
+        reverse_proxy api:8000 {
+            header_up X-Real-IP {remote_host}
+            flush_interval 50ms
+        }
+    }
+    handle {
+        reverse_proxy web:3000
+    }
+}
